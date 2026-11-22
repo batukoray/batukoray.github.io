@@ -19,7 +19,10 @@ export function setup() {
   );
   const links = [...wheel.querySelectorAll("a")];
   const labels = links.map((a) => a.querySelector("span"));
+  const wheelStyle = wheel.style,
+    labelStyles = labels.map((label) => label.style);
   let indicated = -1;
+  let paintedValue = NaN;
   // Links have their own native HTML drag behavior, independent of CSS text
   // selection. Keep that gesture available to the wheel's pointer controller.
   wheel.addEventListener("dragstart", (e) => e.preventDefault(), on);
@@ -40,10 +43,12 @@ export function setup() {
     suppressClick = false;
   const motion = createMotion(
     (value, moving) => {
-      wheel.style.rotate = `${-value * 60}deg`;
-      labels.forEach((label, i) => {
-        label.style.rotate = `${(value - i) * 60}deg`;
-      });
+      if (paintedValue !== value) {
+        wheelStyle.rotate = `${-value * 60}deg`;
+        for (let i = 0; i < labelStyles.length; i++)
+          labelStyles[i].rotate = `${(value - i) * 60}deg`;
+        paintedValue = value;
+      }
       const next = modulo(Math.round(value));
       if (next !== indicated) {
         if (indicated >= 0) links[indicated].removeAttribute("aria-current");

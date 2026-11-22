@@ -14,6 +14,10 @@ export function createReader(reader, pages, contact) {
     layoutVersion = 0;
   const deltas = new Float64Array(pages.length);
   const visiblePages = new Uint8Array(pages.length);
+  // This controller owns these attributes. Cache their last committed states
+  // instead of querying every panel's DOM properties on every input/frame.
+  const hiddenPages = new Uint8Array(pages.length);
+  const inertPages = new Uint8Array(pages.length);
   const modulo = (n) => (n + pages.length) % pages.length;
   const height = (page) => {
     if (!heights.has(page)) heights.set(page, page.offsetHeight);
@@ -31,16 +35,20 @@ export function createReader(reader, pages, contact) {
       const delta =
         ((((i - value + 3) % pages.length) + pages.length) % pages.length) - 3;
       const visible = Math.abs(delta) < 0.9999 || i === active;
-      const wasHidden = page.hidden;
+      const wasHidden = !!hiddenPages[i];
       deltas[i] = delta;
       visiblePages[i] = visible ? 1 : 0;
-      if (wasHidden !== !visible) page.hidden = !visible;
+      if (wasHidden !== !visible) {
+        page.hidden = !visible;
+        hiddenPages[i] = visible ? 0 : 1;
+      }
       // Hidden-to-visible changes can alter layout before ResizeObserver's next
       // delivery (especially rapid reduced-motion navigation). Measure afresh.
       if (visible && wasHidden) heights.delete(page);
       const inert = inMotion || i !== active;
-      if (page.inert !== inert) {
+      if (!!inertPages[i] !== inert) {
         page.inert = inert;
+        inertPages[i] = inert ? 1 : 0;
         if (inert) page.setAttribute("aria-hidden", "true");
         else page.removeAttribute("aria-hidden");
       }
@@ -126,6 +134,8 @@ export function createReader(reader, pages, contact) {
         page.removeAttribute("aria-hidden");
         page.style.transform = "";
       });
+      hiddenPages.fill(0);
+      inertPages.fill(0);
       heights.clear();
       if (scroll)
         document.getElementById("top").scrollIntoView({ behavior: "instant" });

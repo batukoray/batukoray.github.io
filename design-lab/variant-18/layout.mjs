@@ -23,16 +23,20 @@ const picker = (d) =>
     /<details class="language-information">[\s\S]*?<\/details>/,
     "",
   );
+const campusPhotos = [
+  `<picture class="role-campus"><source srcset="./images/optimized/koc-university-campus.webp" type="image/webp"><img src="./images/koc-university-campus.jpg" alt="Koç University campus" width="4096" height="2160" loading="lazy" decoding="async"></picture>`,
+  `<picture class="role-campus"><source srcset="./images/optimized/ozyegin-university-campus.webp" type="image/webp"><img src="./images/ozyegin-university-campus.png" alt="Özyeğin University campus" width="2058" height="1158" loading="lazy" decoding="async"></picture>`,
+];
 const experience = (d) =>
   d.track
     .map(
       (x, i) =>
-        `<article><time>${x.date}</time><img class="role-logo" src="./design-lab/variant-18/assets/${i === 0 ? "koc-homepage.png" : "ozyegin-homepage.png"}" alt="${i === 0 ? "Koç University" : "Özyeğin University"}" width="${i === 0 ? 3840 : 900}" height="${i === 0 ? 1003 : 267}" decoding="async"><h3>${x.title}</h3>${x.body}</article>`,
+        `<article${campusPhotos[i] ? ' class="campus-role"' : ""}><time>${x.date}</time><img class="role-logo" src="./design-lab/variant-18/assets/${i === 0 ? "koc-homepage.png" : "ozyegin-homepage.png"}" alt="${i === 0 ? "Koç University" : "Özyeğin University"}" width="${i === 0 ? 3840 : 900}" height="${i === 0 ? 1003 : 267}" decoding="async"><h3>${x.title}</h3>${x.body}${campusPhotos[i] || ""}</article>`,
     )
     .join("");
 const sectionContent = (d, id) => {
   if (id === "track") return experience(d);
-  if (id === "education")
+  if (id === "education" || id === "numbers")
     return sectionBody(
       {
         ...d,

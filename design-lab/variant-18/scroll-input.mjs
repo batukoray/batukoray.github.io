@@ -12,12 +12,29 @@ export function createScrollInput(
     origin = 0,
     travel = 0,
     velocity = 0,
-    lastTime = 0;
+    lastTime = 0,
+    deadline = 0;
   const cancel = () => {
     clearTimeout(timer);
     timer = 0;
     latched = false;
     document.removeEventListener("wheel", handle, true);
+  };
+  // One pending deadline check serves the entire gesture. Keep processing every
+  // input synchronously without replacing a timer and closure for every event.
+  const settle = () => {
+    const remaining = deadline - performance.now();
+    if (remaining > 0) {
+      timer = setTimeout(settle, remaining);
+      return;
+    }
+    cancel();
+    let target = Math.round(value);
+    // A single ordinary mouse notch should advance a section even if its
+    // pixel delta is smaller than half a step. Tiny trackpad noise is ignored.
+    if (target === origin && Math.abs(travel) >= 0.04)
+      target = origin + Math.sign(travel);
+    finish(target, travel, velocity * Math.exp(-85 / 140));
   };
   const handle = (event) => {
     if (handled.has(event)) return;
@@ -63,19 +80,9 @@ export function createScrollInput(
     value += step;
     travel += step;
     move(value);
-    clearTimeout(timer);
-    timer = setTimeout(
-      () => {
-        cancel();
-        let target = Math.round(value);
-        // A single ordinary mouse notch should advance a section even if its
-        // pixel delta is smaller than half a step. Tiny trackpad noise is ignored.
-        if (target === origin && Math.abs(travel) >= 0.04)
-          target = origin + Math.sign(travel);
-        finish(target, travel, velocity * Math.exp(-85 / 140));
-      },
-      latched ? 240 : 85,
-    );
+    const quiet = latched ? 240 : 85;
+    deadline = performance.now() + quiet;
+    if (!timer) timer = setTimeout(settle, quiet);
   };
   element.addEventListener("wheel", handle, { ...on, passive: false });
   return { cancel };

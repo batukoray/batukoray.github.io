@@ -239,6 +239,8 @@ body {
 html,
 body {
   scrollbar-width: none;
+  /* A firm document boundary, without blocking native scrolling or dial input. */
+  overscroll-behavior-y: none;
 }
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {

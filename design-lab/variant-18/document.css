@@ -1,3 +1,14 @@
+:root {
+  --photo-radius: 16px;
+}
+/* Rectangular photographs share one default, including future additions. */
+img {
+  border-radius: var(--photo-radius);
+}
+.role-logo,
+.dial-stage img {
+  border-radius: 0;
+}
 .dial-document {
   padding: 70px 6vw 90px;
 }
@@ -218,6 +229,45 @@
 }
 .role-logo[hidden] {
   display: none;
+}
+/* Campus photographs belong only to the full document, never the dial. */
+.role-campus {
+  display: none;
+}
+body:not(.dial-selected) .role-campus {
+  display: block;
+  margin-top: 28px;
+}
+.role-campus img {
+  height: auto;
+}
+@media (min-width: 1350px) {
+  body:not(.dial-selected) .campus-role {
+    position: relative;
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto auto;
+  }
+  body:not(.dial-selected) .campus-role > :not(.role-campus) {
+    grid-column: 1;
+  }
+  body:not(.dial-selected) .campus-role > h3 {
+    grid-row: 3;
+    /* Grid margins do not collapse with the logo's existing bottom margin. */
+    margin-top: 0;
+  }
+  body:not(.dial-selected) .role-campus {
+    position: absolute;
+    grid-column: 1;
+    grid-row: 3;
+    /* The open-ended grid area spans the heading and all following body text. */
+    top: 50%;
+    translate: 0 -50%;
+    right: calc(100% + 3vw);
+    width: calc(85vw - 900px);
+    max-width: 540px;
+    margin: 0;
+  }
 }
 /* Geometry uses explicit layout animation; reduced motion commits directly. */
 .dial-stage,
