@@ -75,7 +75,8 @@ body {
 .dial-stage img {
   object-position: 50% 60%;
 }
-.dial-intro {
+.dial-intro,
+#introduction .intro {
   font:
     400 27px/1.45 Georgia,
     serif;
@@ -84,6 +85,34 @@ body {
 .dial-intro .updated {
   font: 13px/1.5 Manrope;
   margin-top: 35px;
+}
+.dial-selected #introduction .intro {
+  max-width: none;
+}
+.dial-mode-control {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 400 14px/1.5 Manrope, sans-serif;
+}
+.dial-mode-hint {
+  margin: 0;
+}
+.dial-mode-return {
+  display: none;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  text-decoration: underline;
+}
+.dial-selected .dial-mode-hint {
+  display: none;
+}
+.dial-selected .dial-mode-return {
+  display: inline-block;
 }
 .dial-controls {
   position: absolute;
@@ -141,6 +170,9 @@ body {
   }
   .dial-intro {
     margin-top: 105px;
+    font-size: 23px;
+  }
+  #introduction .intro {
     font-size: 23px;
   }
   .dial-stage figure {
@@ -218,8 +250,14 @@ body {
 }
 
 @media (max-width: 800px) {
+  .dial-selected .dial-stage {
+    margin-bottom: 100px;
+  }
   .dial-selected .dial-wheel a {
     font-size: 14px;
+  }
+  .dial-selected .dial-wheel a[href="#introduction"] {
+    font-stretch: 85%;
   }
 }
 

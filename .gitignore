@@ -14,6 +14,7 @@
 !/design-lab/shared/boot.mjs
 !/design-lab/shared/controls.mjs
 !/design-lab/shared/fragments.mjs
+!/design-lab/shared/gallery.mjs
 !/design-lab/shared/paths.mjs
 !/design-lab/shared/runtime.json
 !/design-lab/shared/wave2.mjs
@@ -38,5 +39,6 @@
 /design-lab/variant-18/assets/*
 !/design-lab/variant-18/assets/koc-homepage.png
 !/design-lab/variant-18/assets/ozyegin-homepage.png
+!/design-lab/variant-18/assets/eyuboglu-homepage.webp
 
 /repomix-output.xml

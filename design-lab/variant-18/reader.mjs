@@ -3,6 +3,8 @@ import { createLayoutMotion } from "./layout-motion.mjs";
 // only the settled panel is interactive or exposed to assistive technology.
 export function createReader(reader, pages, contact) {
   const heights = new Map();
+  const introduction = pages.find((page) => page.id === "introduction");
+  const introductionHome = introduction.parentElement;
   const layoutMotion = createLayoutMotion(
     document.querySelector(".dial-stage"),
     reader.parentElement,
@@ -103,7 +105,8 @@ export function createReader(reader, pages, contact) {
       const before = animate ? layoutMotion.capture() : null;
       selected = true;
       layoutVersion++;
-      reader.append(contact);
+      // Reuse the homepage introduction as a real reader pane, without a copy.
+      reader.append(introduction, contact);
       document.body.classList.add("dial-selected");
       heights.clear();
       paintedHeight = -1;
@@ -122,6 +125,7 @@ export function createReader(reader, pages, contact) {
       selected = false;
       layoutVersion++;
       document.body.classList.remove("dial-selected");
+      introductionHome.append(introduction);
       reader.after(contact);
       reader.style.height = "";
       delete reader.dataset.position;

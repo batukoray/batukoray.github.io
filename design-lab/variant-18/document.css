@@ -6,6 +6,7 @@ img {
   border-radius: var(--photo-radius);
 }
 .role-logo,
+.education-logo,
 .dial-stage img {
   border-radius: 0;
 }
@@ -38,6 +39,26 @@ img {
 }
 .dial-page dd b {
   font-size: 27px;
+}
+/* One introduction moves between its homepage position and the reader. */
+.dial-intro > .dial-page {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.dial-intro > .dial-page > h2,
+.dial-selected #introduction .updated {
+  display: none;
+}
+.education-standing {
+  border-top: 1px solid #b69cac;
+  padding-top: 28px;
+  margin: 36px 0 44px;
+}
+.education-standing h4 {
+  font: 500 22px/1.2 Bricolage;
+  margin-bottom: 24px;
 }
 .dial-document > aside {
   font-size: 16px;
@@ -206,7 +227,8 @@ img {
   transition-property: none;
 }
 /* Institutional marks identify each role without repeating a footer byline. */
-.dial-page .role-logo {
+.dial-page .role-logo,
+.dial-page .education-logo {
   display: block;
   width: 210px;
   max-width: 68%;
@@ -214,6 +236,13 @@ img {
   object-fit: contain;
   object-position: left center;
   margin: 24px 0 22px;
+}
+.dial-page .eyuboglu-logo {
+  width: 180px;
+  height: 84px;
+  padding: 10px 12px;
+  background: #232f60;
+  border-radius: 12px;
 }
 @media (max-width: 800px) {
   .dial-selected .dial-stage {

@@ -236,6 +236,20 @@ h3 {
 .photo-dialog img {
   object-fit: contain;
   max-height: 78svh;
+  height: auto;
+}
+.photo-dialog [hidden] {
+  display: none;
+}
+.photo-dialog .photo-status {
+  padding: 12px 20px;
+}
+.photo-dialog .photo-status p {
+  padding: 0;
+  margin: 0;
+}
+.photo-dialog .photo-status button {
+  margin-left: 0;
 }
 .photo-dialog button {
   margin: 12px;

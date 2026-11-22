@@ -1,5 +1,4 @@
-import { projectPath } from "./paths.mjs";
-import { controls } from "./controls.mjs";
+import { wirePhotos } from "./gallery.mjs";
 export async function boot(render, setup = () => {}) {
   const data = await fetch(new URL("./runtime.json", import.meta.url))
     .then((r) => {
@@ -69,6 +68,15 @@ export async function boot(render, setup = () => {}) {
     });
     cleanup = setup(data[lang]) || (() => {});
     wirePhotos(data[lang]);
+    document.querySelectorAll("img").forEach((img) =>
+      img.addEventListener("error", () => {
+        const source = img.closest("picture")?.querySelector("source");
+        if (source) {
+          source.remove();
+          img.src = img.getAttribute("src");
+        }
+      }, { once: true }),
+    );
     const info = document.querySelector(".language-information");
     info?.addEventListener("toggle", () => {
       if (!info.open) return;
@@ -116,65 +124,4 @@ export async function boot(render, setup = () => {}) {
       date();
     })
     .catch(() => {});
-}
-function wirePhotos(d) {
-  document.querySelectorAll("[data-photo]").forEach((b) =>
-    b.addEventListener("click", () => {
-      let i = +b.dataset.photo;
-      const dialog = document.createElement("dialog");
-      dialog.className = "photo-dialog";
-      const copy = controls(d);
-      dialog.innerHTML = `<div class="dialog-controls"><button data-prev aria-label="${copy.previous}">‹</button><button data-close aria-label="${copy.close}">×</button><button data-next aria-label="${copy.next}">›</button></div><img><p></p>`;
-      const update = () => {
-        const p = d.photos[i];
-        dialog.querySelector("img").onerror = () => {
-          const image = dialog.querySelector("img");
-          if (image.getAttribute("src") !== projectPath(p.src))
-            image.src = projectPath(p.src);
-        };
-        dialog.querySelector("img").src = projectPath(p.webp);
-        dialog.querySelector("img").alt = p.alt;
-        dialog.querySelector("p").textContent = p.alt;
-      };
-      update();
-      dialog.querySelector("[data-prev]").onclick = () => {
-        i = (i + 4) % 5;
-        update();
-      };
-      dialog.querySelector("[data-next]").onclick = () => {
-        i = (i + 1) % 5;
-        update();
-      };
-      dialog.querySelector("[data-close]").onclick = () => dialog.close();
-      dialog.onclose = () => {
-        dialog.remove();
-        b.focus();
-      };
-      dialog.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") {
-          i = (i + 1) % 5;
-          update();
-        }
-        if (e.key === "ArrowLeft") {
-          i = (i + 4) % 5;
-          update();
-        }
-      });
-      document.body.append(dialog);
-      dialog.showModal();
-    }),
-  );
-  document.querySelectorAll("img").forEach((img) =>
-    img.addEventListener(
-      "error",
-      () => {
-        const source = img.closest("picture")?.querySelector("source");
-        if (source) {
-          source.remove();
-          img.src = img.getAttribute("src");
-        }
-      },
-      { once: true },
-    ),
-  );
 }

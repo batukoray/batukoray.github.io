@@ -141,7 +141,13 @@ export function setup() {
     },
     { ...on, capture: true },
   );
-  document.querySelector("[data-all]").addEventListener("click", all, on);
+  document.querySelectorAll("[data-all]").forEach((button) =>
+    button.addEventListener("click", () => {
+      all();
+      if (button.classList.contains("dial-mode-return"))
+        wheel.focus({ preventScroll: true });
+    }, on),
+  );
   wheel.tabIndex = 0;
   wheel.setAttribute("aria-label", "Section navigation");
   wheel.addEventListener(
@@ -267,7 +273,10 @@ export function setup() {
     on,
   );
   const hash = () => {
-    const index = links.findIndex((a) => a.hash === location.hash);
+    // Older Standing links now resolve to the merged Education chapter.
+    const destination =
+      location.hash === "#numbers" ? "#education" : location.hash;
+    const index = links.findIndex((a) => a.hash === destination);
     if (index >= 0) select(index, { immediate: true, scroll: false });
     else if (location.hash === "#top") {
       scrollControl.cancel();
