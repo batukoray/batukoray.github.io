@@ -1,0 +1,227 @@
+.dial-document {
+  padding: 70px 6vw 90px;
+}
+.dial-page {
+  max-width: 900px;
+  margin: 0 0 80px auto;
+  padding-top: 55px;
+  border-top: 2px solid;
+}
+.dial-page h2 {
+  font: 500 clamp(45px, 5vw, 80px) / 1.05 Bricolage;
+  letter-spacing: -0.035em;
+  margin-bottom: 45px;
+}
+.dial-page h3 {
+  font: 500 31px/1.15 Bricolage;
+  margin: 15px 0 25px;
+}
+.dial-page article + article {
+  margin-top: 45px;
+}
+.dial-page p {
+  font-size: 18px;
+}
+.dial-page dl > div {
+  margin-bottom: 30px;
+}
+.dial-page dd b {
+  font-size: 27px;
+}
+.dial-document > aside {
+  font-size: 16px;
+  max-width: 700px;
+  margin: 40px 0 80px auto;
+}
+.dial-document footer {
+  border-top: 2px solid;
+  padding-top: 60px;
+}
+.dial-document footer h2 {
+  font: 500 65px/1.1 Bricolage;
+  max-width: 1000px;
+}
+.dial-document footer p {
+  margin: 30px 0;
+}
+.dial-document footer ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.dial-document footer li {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.dial-document footer small {
+  display: block;
+  margin-top: 35px;
+}
+.dial-document footer .photo-browser {
+  margin-top: 25px;
+}
+.dial-selected .dial-opening {
+  min-height: 0;
+  padding: 0;
+  display: block;
+}
+.dial-selected .dial-intro {
+  display: none;
+}
+.dial-selected .dial-stage {
+  position: absolute;
+  left: 3vw;
+  top: 150px;
+  width: 34vw;
+  max-width: 470px;
+  z-index: 5;
+}
+.dial-selected .dial-document {
+  margin-left: 41%;
+  padding-left: 0;
+}
+.dial-selected .dial-page {
+  padding-top: 25px;
+}
+.dial-selected .dial-page h2 {
+  font-size: 55px;
+}
+.dial-selected .dial-document footer h2 {
+  font-size: 45px;
+}
+@media (max-width: 800px) {
+  .dial-document {
+    padding: 50px 24px;
+  }
+  .dial-page {
+    margin-bottom: 55px;
+  }
+  .dial-page h2 {
+    font-size: 42px;
+  }
+  .dial-page h3 {
+    font-size: 28px;
+  }
+  .dial-document footer h2 {
+    font-size: 43px;
+  }
+  .dial-document footer ul {
+    display: block;
+  }
+  .dial-document footer li {
+    font-size: 20px;
+    margin: 20px 0;
+  }
+  .dial-selected .dial-stage {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 230px;
+    margin: 25px auto 100px;
+  }
+  .dial-selected .dial-document {
+    margin: 0;
+    padding: 0 24px 60px;
+  }
+  .dial-selected .dial-page h2 {
+    font-size: 42px;
+  }
+}
+.dial-selected .dial-page h2 {
+  font-size: clamp(42px, 4.4vw, 65px);
+}
+.dial-page .qualifications h4 {
+  font-size: 20px;
+}
+.dial-document footer li a {
+  text-decoration-thickness: 1px;
+}
+.dial-page .qualifications .detail {
+  padding-top: 28px;
+  border-top: 1px solid #b69cac;
+}
+.dial-page .qualifications .eyebrow {
+  margin-bottom: 10px;
+}
+
+/* Contact is a selectable reader pane, using the same transition as chapters. */
+.dial-selected .dial-contact {
+  max-width: 900px;
+  margin: 0 0 80px auto;
+  padding-top: 25px;
+}
+.dial-selected .dial-contact h2 {
+  font-size: clamp(42px, 4.4vw, 65px);
+  letter-spacing: -0.035em;
+  margin-bottom: 45px;
+}
+
+/* A single sliding reading surface, driven by the same fractional angle as
+   the dial. Native document flow is restored by Show all sections. */
+.dial-selected .dial-reader {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  width: 100%;
+  max-width: 900px;
+  margin-left: auto;
+}
+.dial-selected .dial-reader > :is(.dial-page, .dial-contact) {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-bottom: 55px;
+  display: flow-root;
+}
+.dial-selected .dial-reader > [hidden] {
+  display: none;
+}
+.dial-selected .dial-reader.is-moving > :is(.dial-page, .dial-contact) {
+  will-change: transform;
+  user-select: none;
+}
+.dial-reader {
+  scroll-margin-top: 28px;
+}
+/* The shared reduced-motion reset sets a tiny global transition duration.
+   Explicitly exclude the reader from CSS transitions so its measured height
+   and the shared JS position commit together, even in discrete motion mode. */
+.dial-reader,
+.dial-reader * {
+  transition-property: none;
+}
+/* Institutional marks identify each role without repeating a footer byline. */
+.dial-page .role-logo {
+  display: block;
+  width: 210px;
+  max-width: 68%;
+  height: 58px;
+  object-fit: contain;
+  object-position: left center;
+  margin: 24px 0 22px;
+}
+@media (max-width: 800px) {
+  .dial-selected .dial-stage {
+    margin-bottom: 40px;
+  }
+  .dial-intro {
+    margin-top: 55px;
+  }
+  .dial-page .role-logo {
+    width: 180px;
+    height: 52px;
+  }
+}
+.role-logo[hidden] {
+  display: none;
+}
+/* Geometry uses explicit layout animation; reduced motion commits directly. */
+.dial-stage,
+.dial-opening,
+.dial-document {
+  transition-property: none;
+}
