@@ -1,15 +1,7 @@
-// A language remount is not a new visit. The opening runs once per document;
-// Holding the portrait temporarily overrides its wheel-relative orientation.
-let openingPlayed = false;
-
+// Holding the centered portrait temporarily overrides its wheel orientation.
 export function createPortrait(stage, wheel, reduced, on) {
   const button = stage.querySelector(".dial-portrait");
   const image = button.querySelector("img");
-  const root = document.documentElement;
-  const opening = !openingPlayed && root.classList.contains("portrait-opening") && !reduced.matches;
-  openingPlayed = true;
-  let alive = true, pending = false;
-  let version = 0, readyTimer, holdTimer;
   let held = false, pointerId, heldKey, wheelAngle = 0, rotation;
   const photo = image.closest("picture");
   const shortest = (angle) => ((angle + 180) % 360 + 360) % 360 - 180;
@@ -52,13 +44,6 @@ export function createPortrait(stage, wheel, reduced, on) {
     // Covered links must not remain invisible keyboard or screen-reader stops.
     wheel.inert = value;
   };
-  const cancelOpening = () => {
-    version++;
-    pending = false;
-    clearTimeout(readyTimer);
-    clearTimeout(holdTimer);
-    root.classList.remove("portrait-opening");
-  };
   const release = () => {
     const before = held ? visibleAngle() : null;
     held = false;
@@ -67,14 +52,12 @@ export function createPortrait(stage, wheel, reduced, on) {
     pointerId = undefined;
     if (captured !== undefined && button.hasPointerCapture(captured))
       button.releasePointerCapture(captured);
-    cancelOpening();
     set(false);
     if (before !== null) orient(before);
   };
   const press = () => {
     if (held) return;
     const before = visibleAngle();
-    cancelOpening();
     held = true;
     set(true);
     orient(before);
@@ -121,33 +104,13 @@ export function createPortrait(stage, wheel, reduced, on) {
     rotation?.cancel();
     rotation = undefined;
     image.style.rotate = held ? `${-wheelAngle}deg` : "";
-    if (pending) collapse();
   }, on);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && (held || pending)) collapse();
+    if (document.hidden && held) collapse();
   }, on);
-  if (opening) {
-    // Transfer the first-paint cover into component state before removing it.
-    set(true);
-    root.classList.remove("portrait-opening");
-    pending = true;
-    const ticket = ++version;
-    Promise.race([
-      image.decode().catch(() => {}),
-      new Promise((resolve) => { readyTimer = setTimeout(resolve, 1600); }),
-    ]).then(() => {
-      clearTimeout(readyTimer);
-      if (!alive || ticket !== version) return;
-      holdTimer = setTimeout(() => {
-        if (!alive || ticket !== version) return;
-        pending = false;
-        set(false);
-      }, 240);
-    });
-  } else {
-    root.classList.remove("portrait-opening");
-    set(false);
-  }
+  set(false);
+  // Only user interaction should animate the scale, never stylesheet startup.
+  button.classList.add("is-interactive");
   return {
     collapse,
     paint(angle) {
@@ -156,8 +119,6 @@ export function createPortrait(stage, wheel, reduced, on) {
       if (held) image.style.rotate = `${-angle}deg`;
     },
     destroy() {
-      alive = false;
-      cancelOpening();
       rotation?.cancel();
       const captured = pointerId;
       pointerId = undefined;

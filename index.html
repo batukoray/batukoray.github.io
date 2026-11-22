@@ -76,14 +76,6 @@
       }
     }
   </script>
-<script>
-  // Cover the controls from the first paint, without delaying the document.
-  if ((!location.hash || location.hash === "#top") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("portrait-opening");
-    // Still reveal native links if the interactive module cannot load.
-    setTimeout(() => document.documentElement.classList.remove("portrait-opening"), 4000);
-  }
-</script>
 <link rel="stylesheet" href="./design-lab/shared/base.css">
 <link rel="stylesheet" href="./design-lab/variant-18/style.css">
 <link rel="preload" href="./design-lab/shared/runtime.json" as="fetch" crossorigin>
