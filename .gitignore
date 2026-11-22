@@ -31,6 +31,8 @@
 !/design-lab/variant-18/layout-motion.mjs
 !/design-lab/variant-18/layout.mjs
 !/design-lab/variant-18/main.mjs
+!/design-lab/variant-18/name-water.mjs
+!/design-lab/variant-18/portrait.mjs
 !/design-lab/variant-18/motion.mjs
 !/design-lab/variant-18/reader.mjs
 !/design-lab/variant-18/scroll-input.mjs
@@ -39,6 +41,8 @@
 /design-lab/variant-18/assets/*
 !/design-lab/variant-18/assets/koc-homepage.png
 !/design-lab/variant-18/assets/ozyegin-homepage.png
+!/design-lab/variant-18/assets/koc-homepage.webp
+!/design-lab/variant-18/assets/ozyegin-homepage.webp
 !/design-lab/variant-18/assets/eyuboglu-homepage.webp
 
 /repomix-output.xml

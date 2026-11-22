@@ -10,6 +10,12 @@ img {
 .dial-stage img {
   border-radius: 0;
 }
+.logo-source {
+  display: contents;
+}
+.logo-source > source {
+  display: none;
+}
 .dial-document {
   padding: 70px 6vw 90px;
 }
@@ -167,6 +173,23 @@ img {
 .dial-page .qualifications h4 {
   font-size: 20px;
 }
+.dial-page .qualifications h5 {
+  margin: 0;
+  font: 600 20px/1.65 Manrope, sans-serif;
+}
+.education-group {
+  margin-top: 44px;
+}
+.education-group > h4 {
+  margin: 0 0 24px;
+  font: 500 30px/1.2 Bricolage;
+  letter-spacing: -0.015em;
+}
+.dial-page .education-group .detail:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .dial-document footer li a {
   text-decoration-thickness: 1px;
 }
@@ -278,6 +301,9 @@ body:not(.dial-selected) .role-campus {
     grid-template-rows: auto auto auto;
   }
   body:not(.dial-selected) .campus-role > :not(.role-campus) {
+    grid-column: 1;
+  }
+  body:not(.dial-selected) .campus-role > .logo-source > img {
     grid-column: 1;
   }
   body:not(.dial-selected) .campus-role > h3 {

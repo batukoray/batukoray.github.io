@@ -2,6 +2,7 @@ import { createMotion } from "./motion.mjs";
 import { createReader } from "./reader.mjs";
 import { createScrollInput } from "./scroll-input.mjs";
 import { createGeometry } from "./geometry.mjs";
+import { createPortrait } from "./portrait.mjs";
 
 export function setup() {
   const ctl = new AbortController(),
@@ -12,6 +13,8 @@ export function setup() {
     img.addEventListener(
       "error",
       () => {
+        // The shared picture handler tries the original PNG first.
+        if (img.closest("picture")?.querySelector("source")) return;
         img.hidden = true;
       },
       on,
@@ -34,6 +37,7 @@ export function setup() {
     document.getElementById("contact"),
   );
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+  const portrait = createPortrait(stage, wheel, reduced, on);
   const geometry = createGeometry(stage, reader, on);
   const count = links.length,
     step = Math.PI / 3;
@@ -45,6 +49,7 @@ export function setup() {
     (value, moving) => {
       if (paintedValue !== value) {
         wheelStyle.rotate = `${-value * 60}deg`;
+        portrait.paint(-value * 60);
         for (let i = 0; i < labelStyles.length; i++)
           labelStyles[i].rotate = `${(value - i) * 60}deg`;
         paintedValue = value;
@@ -74,6 +79,7 @@ export function setup() {
     scrollTo({ top: 0, behavior: "instant" });
   };
   const select = (value, { immediate = false, scroll = true } = {}) => {
+    portrait.collapse();
     scrollControl.cancel();
     reader.enter({ animate: !immediate });
     reader.paint(motion.position, true);
@@ -86,10 +92,13 @@ export function setup() {
   const navigationBase = () =>
     Math.round(motion.coasting ? motion.position : motion.target);
   const all = () => {
+    portrait.collapse();
     scrollControl.cancel();
     drag = undefined;
     motion.hold();
     reader.all({ animate: true, scroll: true });
+    // Return by the shortest turn, including after multiple revolutions.
+    motion.to(nearest(0));
     history.replaceState(null, "", "#top");
   };
   const scrollControl = createScrollInput(
@@ -282,6 +291,7 @@ export function setup() {
       scrollControl.cancel();
       motion.hold();
       reader.all();
+      motion.to(nearest(0));
     }
   };
   addEventListener("hashchange", hash, on);
@@ -322,6 +332,7 @@ export function setup() {
     motion.destroy();
     reader.destroy();
     geometry.destroy();
+    portrait.destroy();
     document.body.classList.remove("dial-selected");
   };
 }
