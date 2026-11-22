@@ -69,11 +69,9 @@ export function setup() {
       history.replaceState(null, "", links[active].hash);
   };
   const alignReader = () => {
-    // Do not scroll on every frame or pointer move. Long chapters remain native
-    // vertical documents; a new selection returns their top to the reader.
-    const el = document.querySelector(".dial-reader");
-    if (innerWidth > 800) scrollTo({ top: 0, behavior: "instant" });
-    else el.scrollIntoView({ behavior: "instant", block: "start" });
+    // Keep navigation and the section header together. On narrow screens,
+    // scrolling to the reader skips past the wheel sitting above it.
+    scrollTo({ top: 0, behavior: "instant" });
   };
   const select = (value, { immediate = false, scroll = true } = {}) => {
     scrollControl.cancel();
