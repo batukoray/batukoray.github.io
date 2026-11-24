@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "approvedFiles": [
+    "Mathematics/Differential Equations - MATH 212/Math212_Full_Notes_Batu.pdf",
+    "Mathematics/Probability & Statistics - MATH 217/Batu's_Final_Practice_Answers.pdf",
+    "Mathematics/Probability & Statistics - MATH 217/Batu's_Final_Practice_Questions.pdf",
+    "Artificial Intelligence - Computer Science/Artificial Intelligence/Data Science - AI 201/AI201_MT2_Study_Guide.pdf",
+    "Artificial Intelligence - Computer Science/Artificial Intelligence/Machine Learning - AI 303/AI303_MT1_Study_Guide.pdf",
+    "Artificial Intelligence - Computer Science/Computer Science/Operating Systems - CS 350/CS350_MT1_Study_Guide.pdf"
+  ],
+  "approvedPrefixes": [],
+  "excludedPrefixes": [
+    "Mathematics/Linear Algebra - MATH 211/Linear Algebra and Its Applications.pdf",
+    "Mathematics/Multi-Variable Calculus - MATH 104/Thomas' Calculus.pdf",
+    "Mathematics/Probability & Statistics - MATH 217/ProbabilityStatistics_for_EngineersScientists(9th_Edition)_Walpole.pdf",
+    "Mathematics/Probability & Statistics - MATH 217/Raymond H. Myers,Keying E. Ye,Sharon L. Myers - Instructor’s Solutions Manual for Probability and Statistics for Engineers and Scientists, 9th Edition.pdf"
+  ],
+  "externalLinks": [],
+  "pathAliases": {
+    "Artificial Intelligence - Computer Science/Computer Science/Operating Systems - CS 350/CS350_Midterm1_Complete_Study_Guide.pdf": "Artificial Intelligence - Computer Science/Computer Science/Operating Systems - CS 350/CS350_MT1_Study_Guide.pdf"
+  }
+}

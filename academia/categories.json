@@ -1,0 +1,7 @@
+[
+ {"id":"mathematics","name":"Mathematics","paths":["Mathematics"]},
+ {"id":"ai","name":"Artificial Intelligence","paths":["Artificial Intelligence","Artificial Intelligence - Computer Science/Artificial Intelligence"]},
+ {"id":"cs","name":"Computer Science","paths":["Computer Science","Artificial Intelligence - Computer Science/Computer Science"]},
+ {"id":"physics","name":"Physics","paths":["Physics"]},
+ {"id":"social","name":"Social Sciences","paths":["Social Sciences"]}
+]
