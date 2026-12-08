@@ -39,6 +39,8 @@ body {
   height: 160px;
 }
 .news-lead figure picture {
+  width: 100%;
+  height: 100%;
   position: relative;
   z-index: 0;
 }
@@ -120,18 +122,23 @@ body {
     padding: 15px 0;
   }
   .news-lead {
-    grid-template-columns: 70px 1fr;
-    gap: 20px;
+    display: block;
     padding: 25px 0;
   }
   .news-lead figure {
-    height: 90px;
+    float: left;
+    width: 104px;
+    height: 104px;
+    margin: 0 16px 14px 0;
   }
   .news-lead .intro {
-    columns: 1;
+    columns: auto;
     font-size: 18px;
+    line-height: 1.45;
   }
   .news-lead .hero-lead-current {
+    display: block;
+    clear: both;
     margin-top: 1em;
   }
   .news-front {
