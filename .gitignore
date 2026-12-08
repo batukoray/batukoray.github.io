@@ -8,6 +8,7 @@
 # Keep only the active homepage runtime under design-lab in Git
 /design-lab/*
 !/design-lab/shared/
+!/design-lab/variant-17/
 !/design-lab/variant-18/
 /design-lab/shared/*
 !/design-lab/shared/base.css
@@ -23,7 +24,15 @@
 !/design-lab/shared/fonts/bricolage.woff2
 !/design-lab/shared/fonts/manrope.woff2
 !/design-lab/shared/fonts/bricolagegrotesque-OFL.txt
+!/design-lab/shared/fonts/fraunces.woff2
+!/design-lab/shared/fonts/fraunces-OFL.txt
 !/design-lab/shared/fonts/manrope-OFL.txt
+/design-lab/variant-17/*
+!/design-lab/variant-17/document.css
+!/design-lab/variant-17/layout.mjs
+!/design-lab/variant-17/main.mjs
+!/design-lab/variant-17/style.css
+!/design-lab/variant-17/ozyegin-university-black.svg
 /design-lab/variant-18/*
 !/design-lab/variant-18/dial.mjs
 !/design-lab/variant-18/document.css

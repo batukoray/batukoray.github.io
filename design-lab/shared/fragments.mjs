@@ -5,8 +5,8 @@ export const photo = (d, i = 0, cls = "") =>
   `<picture class="${cls}"><source srcset="${projectPath(d.photos[i].webp)}" type="image/webp"><img src="${projectPath(d.photos[i].src)}" alt="${d.photos[i].alt.replaceAll('"', "&quot;")}" width="1600" height="1600" loading="eager" decoding="async"></picture>`;
 export const nav = (d) =>
   `<nav aria-label="Primary navigation">${d.nav.map((n) => `<a href="${n.href}">${n.text}</a>`).join("")}</nav>`;
-const languageSelect = (d) =>
-  `<label class="language"><span>${{ en: "Language", tr: "Dil", zh: "语言", fr: "Langue", es: "Idioma", de: "Sprache", ja: "言語", ko: "언어" }[d.locale.split("-")[0]] || "Language"}</span><select aria-label="Language" id="language">${Object.entries(
+export const languageSelect = (d, { showLabel = true } = {}) =>
+  `<label class="language">${showLabel ? `<span>${{ en: "Language", tr: "Dil", zh: "语言", fr: "Langue", es: "Idioma", de: "Sprache", ja: "言語", ko: "언어" }[d.locale.split("-")[0]] || "Language"}</span>` : ""}<select aria-label="Language" id="language">${Object.entries(
     {
       en: "English",
       tr: "Türkçe",
@@ -26,7 +26,7 @@ const languageSelect = (d) =>
 export const intro = (d) =>
   `<div class="intro">${d.intro}</div><small class="updated" data-updated>${d.updated}</small>`;
 export const heading = (d, id) => d.sections.find((s) => s.id === id).heading;
-const rawSectionBody = (d, id) => {
+export const rawSectionBody = (d, id) => {
   if (id === "track")
     return d.track
       .map(

@@ -1,6 +1,12 @@
 // Factual HTML fragments only. Each variant owns its composition and behavior.
-export const contactContent = (d) =>
-  `<h2>${d.contact.heading}</h2><p>${d.contact.body}</p><ul>${d.contact.links.map((a) => `<li><a href="${a.href}" ${a.target ? 'target="_blank" rel="noopener"' : ""}>${a.label}</a></li>`).join("")}</ul><p><a href="./personal/">${d.contact.personal}</a></p><small>${d.contact.note}</small>`;
+export const contactContent = (d, { obfuscateEmails = false } = {}) =>
+  `<h2>${d.contact.heading}</h2><p>${d.contact.body}</p><ul>${d.contact.links.map((a) => {
+    if (!a.href && a.label.includes(" [at] ")) {
+      if (obfuscateEmails) return `<li>${a.label}</li>`;
+      return `<li><a href="mailto:${a.label.replace(" [at] ", "@").replaceAll(" ", "")}">${a.label}</a></li>`;
+    }
+    return `<li><a href="${a.href}" ${a.target ? 'target="_blank" rel="noopener"' : ""}>${a.label}</a></li>`;
+  }).join("")}</ul><p><a href="./personal/">${d.contact.personal}</a></p>`;
 export const ui = (d) =>
   ({
     en: [
