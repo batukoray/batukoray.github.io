@@ -21,7 +21,7 @@ a { text-underline-offset:.15em; }
 [data-gallery]::backdrop { background:#202020; }
 .photo-actions { display:flex; justify-content:space-between; margin-bottom:.6rem; gap:1rem; }
 .photo-actions button,.photo-index button { min-width:44px; min-height:44px; background:#fff; color:#171717; border:1px solid #555; }
-.photo-slides img { width:auto; height:auto; max-width:100%; max-height:68dvh; margin:auto; }
+.photo-slides img { width:min(100%,68dvh); height:auto; aspect-ratio:1; object-fit:contain; margin:auto; }
 .photo-slides figcaption { margin:.55rem 0; }
 .photo-index { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.65rem; }
 .photo-index button[aria-pressed="true"] { background:#171717; color:white; }
