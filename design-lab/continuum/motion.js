@@ -10,7 +10,10 @@
  let frame = 0;
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  function progressAmount(top,height) {
-   return Math.min(1,Math.max(0,(innerHeight*.45-top)/Math.max(1,height-innerHeight*.1)));
+   const amount = Math.min(1,Math.max(0,(innerHeight*.45-top)/Math.max(1,height-innerHeight*.1)));
+   // Finish the path as the bottom of the document comes into view.
+   const finish = Math.min(1,Math.max(0,1-(top+height-innerHeight)/Math.max(1,innerHeight*.45)));
+   return amount+(1-amount)*finish;
  }
  function measure() {
    const box = river.getBoundingClientRect();
@@ -24,16 +27,20 @@
    });
    nodes.push({x:width * .52,y:height});
    let d = `M ${nodes[0].x} ${nodes[0].y}`;
+   const distances = [0];
    for(let i=1;i<nodes.length;i++){
      const a=nodes[i-1],b=nodes[i],mid=(a.y+b.y)/2;
      d += ` C ${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
+     active.setAttribute('d',d);
+     distances.push(active.getTotalLength());
    }
    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
-   base.setAttribute('d',d);active.setAttribute('d',d);
-   pathLength = active.getTotalLength();
-   const openingPoint = active.getPointAtLength(pathLength * progressAmount(box.top + scrollY,box.height));
+   base.setAttribute('d',d);
+   pathLength = distances[distances.length-1];
+   const openingDistance = pathLength * progressAmount(box.top + scrollY,box.height);
+   const openingPoint = active.getPointAtLength(openingDistance);
    svg.querySelectorAll(".thread-node").forEach(circle=>circle.remove());
-   nodes.slice(1,-1).forEach((node,index)=>{const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");const point=index===0?openingPoint:node;circle.setAttribute("class","thread-node");circle.setAttribute("cx",point.x);circle.setAttribute("cy",point.y);circle.setAttribute("r",width<30?3:4.2);circle.dataset.stop=index;svg.append(circle);});
+   nodes.slice(1,-1).forEach((node,index)=>{const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");const point=index===0?openingPoint:node;circle.setAttribute("class","thread-node");circle.setAttribute("cx",point.x);circle.setAttribute("cy",point.y);circle.setAttribute("r",width<30?3:4.2);circle.dataset.stop=index;circle.dataset.distance=index===0?openingDistance:distances[index+1];svg.append(circle);});
    active.style.strokeDasharray = `${pathLength} ${pathLength}`;
    update();
  }
@@ -41,9 +48,10 @@
    frame=0;
    const rect=river.getBoundingClientRect();
    const amount=progressAmount(rect.top,rect.height);
-   active.style.strokeDashoffset=String(reduced.matches ? 0 : pathLength*(1-amount));
+   const revealed = reduced.matches ? pathLength : pathLength * amount;
+   active.style.strokeDashoffset=String(pathLength-revealed);
    const chapter = stops.slice(1,-1).reduce((found,section) => section.getBoundingClientRect().top <= innerHeight * .45 ? section : found,null);
-   svg.querySelectorAll(".thread-node").forEach(circle=>circle.classList.toggle("active",stops[+circle.dataset.stop]?.getBoundingClientRect().top<=innerHeight*.45));
+   svg.querySelectorAll(".thread-node").forEach(circle=>circle.classList.toggle("active",revealed>=Number(circle.dataset.distance)));
    links.forEach(link => chapter?.querySelector(link.hash) ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
  }
  function queue(){if(!frame)frame=requestAnimationFrame(update);}
