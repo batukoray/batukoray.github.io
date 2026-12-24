@@ -1,0 +1,30 @@
+/* Functional defaults only. Visual typography, geometry and art direction are independently authored per direction. */
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; overflow-wrap:break-word; }
+main:focus { outline:none; }
+img { display:block; max-inline-size:100%; block-size:auto; object-fit:contain; }
+figure { margin:0; }
+button { font:inherit; cursor:pointer; }
+a { text-underline-offset:.15em; }
+:focus-visible { outline:2px solid var(--focus-color,#b04c19); outline-offset:3px; }
+.skip { position:fixed; z-index:2147483000; inset:1rem auto auto 1rem; background:#fff; color:#171717; padding:.6rem 1rem; transform:translateY(calc(-110% - 2rem)); }
+.skip:focus { transform:none; }
+.section-nav ul { list-style:none; margin:0; padding:0; }
+:where(.news-role-logo, .education-logo, .news-role-logo picture, .news-role-logo img, .education-logo picture, .education-logo img) {
+  background:transparent !important;
+  padding:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+[hidden] { display:none !important; }
+[data-gallery] { width:min(92vw,57rem); max-height:93dvh; margin:auto; padding:1rem; overflow:auto; background:white; color:#171717; border:1px solid #333; }
+[data-gallery]::backdrop { background:#202020; }
+.photo-actions { display:flex; justify-content:space-between; margin-bottom:.6rem; gap:1rem; }
+.photo-actions button,.photo-index button { min-width:44px; min-height:44px; background:#fff; color:#171717; border:1px solid #555; }
+.photo-slides img { width:auto; height:auto; max-width:100%; max-height:68dvh; margin:auto; }
+.photo-slides figcaption { margin:.55rem 0; }
+.photo-index { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.65rem; }
+.photo-index button[aria-pressed="true"] { background:#171717; color:white; }
+[data-static-gallery] details { margin:1.25rem; }
+[data-static-gallery] img { width:auto; max-width:100%; height:auto; max-height:76vh; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
