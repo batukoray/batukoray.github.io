@@ -19,9 +19,8 @@ html::-webkit-scrollbar{display:none}
   border-radius:.45rem;
 }
 
-/* The scroll animation owns transform and opacity. A second, time-based
-   animation owns the individual transforms, so both motions combine without
-   competing for the same property or repainting the gradient itself. */
+/* The broad gradients follow scroll and also move through a coordinated
+   ambient sequence. The two timelines own separate transform properties. */
 :root { --background-paper:#98c4e3; }
 html, body { background:var(--background-paper); }
 body { isolation:isolate; }
@@ -42,7 +41,7 @@ body { isolation:isolate; }
   height:min(112vh,1000px);
   height:min(112svh,1000px);
   transform-origin:center;
-  animation-duration:1000ms,var(--ambient-period);
+  animation-duration:1000ms,14s;
   animation-timing-function:cubic-bezier(.45,0,.55,1),ease-in-out;
   animation-fill-mode:both,both;
   animation-play-state:paused,running;
@@ -50,43 +49,46 @@ body { isolation:isolate; }
   will-change:transform,opacity;
 }
 .continuum-background__blue {
-  --ambient-period:16s;
-  --ambient-x:16%;
-  --ambient-y:-10%;
-  --ambient-turn:6deg;
   background:radial-gradient(ellipse at center, #8bc6ec 0%, #90c5e7 28%, #97c5e6 50%, transparent 71%);
   transform:translate(-50%,-50%) translate3d(-34%,26%,0) rotate(-29deg) scale(1.17,.80);
   opacity:1;
-  animation-name:blue-drift,ambient-drift;
+  animation-name:blue-drift,blue-ambient;
 }
 .continuum-background__pearl {
-  --ambient-period:21s;
-  --ambient-x:-12%;
-  --ambient-y:9%;
-  --ambient-turn:-5deg;
-  --ambient-rest-scale:.93;
-  --ambient-peak-scale:.87;
   background:radial-gradient(ellipse at center, #d5e9f9 0%, #c7e0f4 31%, #b0d5ec 49%, transparent 71%);
   transform:translate(-50%,-50%) translate3d(32%,-29%,0) rotate(26deg) scale(.92,1.19);
   opacity:.95;
-  animation-name:pearl-drift,ambient-drift;
+  animation-name:pearl-drift,pearl-ambient;
 }
 .continuum-background__cool {
-  --ambient-period:25s;
-  --ambient-x:14%;
-  --ambient-y:12%;
-  --ambient-turn:6deg;
   background:radial-gradient(ellipse at center, #8bc9e4 0%, #93c5e5 32%, #a7cee7 48%, transparent 71%);
   transform:translate(-50%,-50%) translate3d(40%,-28%,0) rotate(-36deg) scale(.85,.95);
   opacity:0;
-  animation-name:cool-drift,ambient-drift;
+  animation-name:cool-drift,cool-ambient;
 }
 
-@keyframes ambient-drift {
-  0%,100% { translate:0 0; rotate:0deg; scale:var(--ambient-rest-scale,1); }
-  25% { translate:var(--ambient-x) var(--ambient-y); rotate:var(--ambient-turn); scale:var(--ambient-peak-scale,1.045); }
-  50% { translate:calc(var(--ambient-x) * .45) calc(var(--ambient-y) * -1); rotate:calc(var(--ambient-turn) * -.65); scale:var(--ambient-rest-scale,1); }
-  75% { translate:calc(var(--ambient-x) * -1) calc(var(--ambient-y) * .4); rotate:calc(var(--ambient-turn) * -1); scale:var(--ambient-peak-scale,1.045); }
+@keyframes blue-ambient {
+  0%,100% { translate:0 0; rotate:0deg; scale:1; }
+  22% { translate:44% -3%; rotate:14deg; scale:.92 1.12; }
+  45% { translate:31% -32%; rotate:18deg; scale:1.08 .87; }
+  68% { translate:-12% -16%; rotate:6deg; scale:.96 1.14; }
+  85% { translate:14% 18%; rotate:-14deg; scale:1.10 .89; }
+}
+
+@keyframes pearl-ambient {
+  0%,100% { translate:0 0; rotate:0deg; scale:.94; }
+  22% { translate:-48% 8%; rotate:-14deg; scale:.90 .86; }
+  45% { translate:-24% 36%; rotate:15deg; scale:.95 .88; }
+  68% { translate:12% -10%; rotate:-10deg; scale:.89 .96; }
+  85% { translate:-22% 25%; rotate:16deg; scale:.96 .91; }
+}
+
+@keyframes cool-ambient {
+  0%,100% { translate:0 0; rotate:0deg; scale:1; }
+  22% { translate:-7% -9%; rotate:8deg; scale:.95 1.07; }
+  45% { translate:-41% 12%; rotate:19deg; scale:1.13 .88; }
+  68% { translate:8% 26%; rotate:-13deg; scale:.93 1.12; }
+  85% { translate:-25% -13%; rotate:9deg; scale:1.06 .96; }
 }
 
 @keyframes blue-drift {
@@ -117,7 +119,7 @@ body { isolation:isolate; }
 /* Keep the same keyframes for native scroll timelines and the JS fallback. */
 @supports (animation-timeline:scroll(root block)) and (animation-range:0% 100%) {
   .continuum-background > div {
-    animation-duration:auto,var(--ambient-period);
+    animation-duration:auto,14s;
     animation-play-state:running,running;
     animation-timeline:scroll(root block),auto;
     animation-range:0% 100%,normal;
