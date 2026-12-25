@@ -48,10 +48,14 @@
     for (const glyph of glyphs) {
       glyph.pressure = 0;
       glyph.lean = 0;
-      glyph.rendered = '';
-      glyph.element.style.transform = '';
-      glyph.element.style.fontWeight = String(baseWeight);
-      glyph.element.style.removeProperty('--name-accent');
+      glyph.renderedAmount = undefined;
+      glyph.renderedLean = undefined;
+      if (glyph.renderedTransform !== undefined) glyph.element.style.transform = '';
+      if (glyph.renderedWeight !== baseWeight) glyph.element.style.fontWeight = String(baseWeight);
+      if (glyph.renderedAccent !== undefined) glyph.element.style.removeProperty('--name-accent');
+      glyph.renderedTransform = undefined;
+      glyph.renderedWeight = baseWeight;
+      glyph.renderedAccent = undefined;
     }
     showLayer(false);
   }
@@ -89,7 +93,7 @@
         element.className = 'name-motion-glyph';
         element.textContent = character;
         fragment.append(element);
-        entries.push({element, bounds, pressure:0, lean:0, rendered:''});
+        entries.push({element, bounds, pressure:0, lean:0, renderedWeight:baseWeight});
       }
     }
     layer.replaceChildren(fragment);
@@ -129,7 +133,7 @@
 
   function travelingWave(index, center, radius, strength) {
     const distance = (index - center) / radius;
-    const pressure = strength * gaussian(distance);
+    const pressure = strength === 0 ? 0 : strength * gaussian(distance);
     return {pressure, lean:clamp(-distance, -1, 1)};
   }
 
@@ -166,37 +170,50 @@
       pulseProgress = clamp((now - pulse.start) / pulse.duration, 0, 1);
       if (pulseProgress >= 1) pulse = null;
     }
+    const pulseStrength = pulse ? Math.sin(Math.PI * pulseProgress) : 0;
+    const pulseCenter = pulse
+      ? (pulse.radial ? pulseProgress * 7 : pulse.origin + pulseProgress * (glyphs.length + 4 - pulse.origin))
+      : 0;
+    const pointerWidth = Math.max(1, fontSize * .78);
+    const pointerHeight = Math.max(1, fontSize * .60);
     let moving = Boolean(pulse);
     let active = false;
 
-    for (const [index, glyph] of glyphs.entries()) {
+    for (let index = 0; index < glyphs.length; index++) {
+      const glyph = glyphs[index];
       // A scroll wave crosses the name once, in either direction. The pointer
       // adds local pressure without changing the scroll position or text layout.
       let target = travelingWave(index, scrollCenter, 1.6, scrollStrength);
       if (pulse) {
-        const strength = Math.sin(Math.PI * pulseProgress);
         const wave = pulse.radial
-          ? travelingWave(Math.abs(index - pulse.origin), pulseProgress * 7, 1.2, strength)
-          : travelingWave(index, pulse.origin + pulseProgress * (glyphs.length + 4 - pulse.origin), 1.4, strength);
+          ? travelingWave(Math.abs(index - pulse.origin), pulseCenter, 1.2, pulseStrength)
+          : travelingWave(index, pulseCenter, 1.4, pulseStrength);
         if (pulse.radial && index < pulse.origin) wave.lean *= -1;
         if (wave.pressure > target.pressure) target = wave;
       }
       if (pointer) {
-        const dx = (glyph.x + box.left - pointer.x) / Math.max(1, fontSize * .78);
-        const dy = (glyph.y + box.top - pointer.y) / Math.max(1, fontSize * .60);
+        const dx = (glyph.x + box.left - pointer.x) / pointerWidth;
+        const dy = (glyph.y + box.top - pointer.y) / pointerHeight;
         const pressure = gaussian(Math.hypot(dx, dy));
         if (pressure > target.pressure) target = {pressure, lean:clamp(dx, -1, 1)};
       }
 
+      const targetLean = target.lean * target.pressure;
       glyph.pressure += (target.pressure - glyph.pressure) * damping;
-      glyph.lean += (target.lean * target.pressure - glyph.lean) * damping;
+      glyph.lean += (targetLean - glyph.lean) * damping;
       if (Math.abs(glyph.pressure - target.pressure) < .003) glyph.pressure = target.pressure;
-      if (Math.abs(glyph.lean - target.lean * target.pressure) < .003) glyph.lean = target.lean * target.pressure;
+      if (Math.abs(glyph.lean - targetLean) < .003) glyph.lean = targetLean;
       const amount = glyph.pressure < .008 ? 0 : glyph.pressure;
       const lean = amount ? glyph.lean : 0;
       if (Math.abs(glyph.pressure - target.pressure) >= .003 ||
-          Math.abs(glyph.lean - target.lean * target.pressure) >= .003) moving = true;
+          Math.abs(glyph.lean - targetLean) >= .003) moving = true;
       if (amount) active = true;
+
+      // The damping calculation still runs every frame. A settled glyph has
+      // identical output, so skip formatting its transform and CSS values.
+      if (amount === glyph.renderedAmount && lean === glyph.renderedLean) continue;
+      glyph.renderedAmount = amount;
+      glyph.renderedLean = lean;
 
       // Keep the original letter advances as weight changes. Movement is
       // bounded within the heading, with the strongest lift near the pointer.
@@ -204,12 +221,17 @@
       const scaleX = 1 / (1 + (glyph.widthRatio - 1) * amount);
       const transform = `translate3d(${(lean * fontSize * .035).toFixed(2)}px,${(-amount * fontSize * .095).toFixed(2)}px,0) rotate(${(lean * 4.5).toFixed(2)}deg) scale(${scaleX.toFixed(4)},${(1 + amount * .065).toFixed(4)})`;
       const accent = Math.round(amount * 62);
-      const rendered = `${transform}:${weight}:${accent}`;
-      if (rendered !== glyph.rendered) {
+      if (transform !== glyph.renderedTransform) {
         glyph.element.style.transform = transform;
+        glyph.renderedTransform = transform;
+      }
+      if (weight !== glyph.renderedWeight) {
         glyph.element.style.fontWeight = String(weight);
+        glyph.renderedWeight = weight;
+      }
+      if (accent !== glyph.renderedAccent) {
         glyph.element.style.setProperty('--name-accent', `${accent}%`);
-        glyph.rendered = rendered;
+        glyph.renderedAccent = accent;
       }
     }
     showLayer(active);
