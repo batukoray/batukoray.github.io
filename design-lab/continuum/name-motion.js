@@ -28,6 +28,7 @@
   let fontsReady = false;
   let playedIntro = false;
   let pendingPulse = false;
+  let repeatTimer = 0;
   let returnPulseArmed = scrollY > 72;
   let layerActive = false;
 
@@ -40,6 +41,7 @@
 
   function reset() {
     if (frame) cancelAnimationFrame(frame);
+    clearRepeat();
     frame = 0;
     lastTime = 0;
     pulse = null;
@@ -58,6 +60,21 @@
       glyph.renderedAccent = undefined;
     }
     showLayer(false);
+  }
+
+  function clearRepeat() {
+    if (repeatTimer) clearTimeout(repeatTimer);
+    repeatTimer = 0;
+  }
+
+  function scheduleRepeat() {
+    if (!isName) return;
+    clearRepeat();
+    repeatTimer = setTimeout(() => {
+      repeatTimer = 0;
+      pendingPulse = true;
+      queue();
+    }, 6000);
   }
 
   // Use text ranges from the browser's actual layout. Each animated character
@@ -156,6 +173,9 @@
     if (pendingPulse) {
       pendingPulse = false;
       pulse = {start:now + (isName ? 100 : 80), duration:Math.max(1350, glyphs.length * 65), origin:-2};
+      scheduleRepeat();
+    } else if (isName && !repeatTimer) {
+      scheduleRepeat();
     }
 
     // Frame-rate-independent damping, including on 120 Hz touch displays.
@@ -272,6 +292,7 @@
       if (scrollY > 72) returnPulseArmed = true;
       else if (scrollY <= 2 && returnPulseArmed) {
         returnPulseArmed = false;
+        clearRepeat();
         pendingPulse = true;
       }
       queue();

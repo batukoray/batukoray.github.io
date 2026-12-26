@@ -14,6 +14,7 @@
  let measuredGeometry = '';
  let threadNodes = [];
  let mobileThread = null;
+ let threadKeyframes;
  let lastRevealed = -1;
  let riverTop = 0;
  let riverHeight = 0;
@@ -65,19 +66,19 @@
    const finish = Math.min(1,Math.max(0,1-(top+height-finishHeight)/Math.max(1,finishHeight*.45)));
    return amount+(1-amount)*finish;
  }
- // On touch screens the long SVG stroke stays static. Move a clipping window
- // and counter-translate the painted stroke so only the reveal edge moves.
+ // Keep the curve itself stationary. WebKit cannot reliably accelerate a
+ // changing clip-path, so reveal the static SVG mask with one moving layer.
  function prepareMobileThread(width, height) {
    const previous = mobileThread;
    if (mobileThread) {
-     for (const animation of mobileThread.animations) animation.cancel();
+     mobileThread.animation?.cancel();
      mobileThread.track.remove();
-     mobileThread.clip.remove();
-     mobileThread.tip.remove();
+     mobileThread.mask.remove();
      mobileThread = null;
    }
    lastRevealed = -1;
-   const useReveal = touchViewport || width <= 30;
+   const useReveal = (touchViewport || width <= 30) &&
+     (CSS.supports('mask-image', 'none') || CSS.supports('-webkit-mask-image', 'none'));
    base.style.visibility = active.style.visibility = useReveal ? 'hidden' : '';
    if (!useReveal) return;
 
@@ -86,91 +87,111 @@
    const trackPath = base.cloneNode(true);
    trackPath.style.visibility = '';
    track.append(trackPath);
-   const clip = document.createElement('div');
-   clip.className = 'thread-reveal';
-   const stroke = svg.cloneNode(false);
-   const strokePath = active.cloneNode(true);
-   strokePath.style.cssText = 'stroke-dasharray:none;stroke-dashoffset:0';
-   stroke.append(strokePath);
-   clip.append(stroke);
-   const tip = document.createElement('span');
-   tip.className = 'thread-tip';
+   const mask = document.createElement('div');
+   mask.className = 'thread-reveal';
+   const fill = document.createElement('div');
+   fill.className = 'thread-fill';
+   mask.append(fill);
    // The mobile curve is nearly vertical. Sample it once so the reveal can
    // locate the rounded stroke cap without SVG geometry calls during scroll.
    const count = Math.ceil(pathLength / 16);
    const curve = active.getAttribute('d');
+   const image = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><path d="${curve}" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+   const maskImage = `url("data:image/svg+xml,${encodeURIComponent(image)}")`;
+   mask.style.setProperty('-webkit-mask-image',maskImage);
+   mask.style.setProperty('mask-image',maskImage);
    // A viewport-height change can move the opening dot while leaving the
    // curve itself identical. Reuse the exact samples in that case.
    const points = previous?.curve === curve && previous.length === pathLength
      ? previous.points
      : Array.from({length:count + 1},(_,index)=>active.getPointAtLength(pathLength * index / count));
-   rail.prepend(track,clip,tip);
-   mobileThread = {track,clip,stroke,tip,points,count,height,curve,length:pathLength,animations:[]};
+   rail.prepend(track,mask);
+   mobileThread = {track,mask,fill,points,count,curve,length:pathLength,animation:null};
    prepareMobileTimeline();
  }
- function revealTransforms(revealed) {
-   const {points,count,height} = mobileThread;
+ function revealTransform(revealed) {
+   const {points,count} = mobileThread;
    const position = revealed / pathLength * count;
    const index = Math.min(count - 1,Math.floor(position));
    const fraction = position - index;
    const a = points[index], b = points[index + 1];
    const x = a.x + (b.x - a.x) * fraction;
    const y = a.y + (b.y - a.y) * fraction;
-   const remaining = height - y;
-   return [
-     `translate3d(0,${-remaining}px,0)`,
-     `translate3d(0,${remaining}px,0)`,
-     `translate3d(${x}px,${y}px,0)`
-   ];
+   return `translate3d(${x}px,${y}px,0)`;
  }
  function prepareMobileTimeline() {
    if (!mobileThread) return;
-   const {clip,stroke,tip,animations} = mobileThread;
-   for (const animation of animations) animation.cancel();
-   animations.length = 0;
+   const {fill} = mobileThread;
+   mobileThread.animation?.cancel();
+   mobileThread.animation = null;
+   fill.style.animationName = 'none';
    lastRevealed = -1;
-   if (reduced.matches || typeof ScrollTimeline !== 'function' ||
-       !('rangeEnd' in Animation.prototype)) return;
+   // Seed the underlying style before starting the native animation. A
+   // pending timeline must never expose the whole stroke for a frame.
+   const scroller = document.scrollingElement;
+   const range = Math.max(0,scroller.scrollHeight - scroller.clientHeight);
+   const scroll = Math.min(range,Math.max(0,scrollY));
+   const amount = range > 0 && scroll >= range - 1 ? 1 : progressAmount(riverTop-scroll,riverHeight);
+   fill.style.transform = revealTransform(pathLength * (reduced.matches ? 1 : amount));
+   if (reduced.matches) return;
+   const cssTimeline = nativeBackgroundTimeline &&
+     CSS.supports('animation-range: 0px 1px') &&
+     CSS.supports('animation-duration: auto');
+   const webAnimationsTimeline = typeof ScrollTimeline === 'function' &&
+     'rangeEnd' in Animation.prototype;
+   if (!cssTimeline && !webAnimationsTimeline) return;
    // Use an absolute scroll range so the mobile browser toolbar cannot
    // rescale the animation while a finger is moving the page.
-   const scroller = document.scrollingElement;
-   const end = Math.min(scroller.scrollHeight - scroller.clientHeight,riverTop + riverHeight - finishHeight);
+   const end = Math.min(range,riverTop + riverHeight - finishHeight);
    if (end <= 0) return;
-   const targets = [clip,stroke,tip];
-   const keyframes = targets.map(()=>[]);
+   const keyframes = [];
    const count = Math.ceil(end / 16);
    for (let index = 0; index <= count; index++) {
      const offset = index / count;
      const amount = index === count ? 1 : progressAmount(riverTop - end * offset,riverHeight);
-     revealTransforms(amount * pathLength).forEach((transform,i)=>{
-       keyframes[i].push({offset,transform});
-     });
+     keyframes.push({offset,transform:revealTransform(amount * pathLength)});
    }
+   // Some mobile engines expose CSS scroll timelines without the JavaScript
+   // ScrollTimeline constructor. Prefer the native CSS route in those engines.
+   if (cssTimeline) {
+     if (!threadKeyframes) {
+       threadKeyframes = document.createElement('style');
+       document.head.append(threadKeyframes);
+     }
+     threadKeyframes.textContent = `@keyframes continuum-thread-reveal{${keyframes.map(({offset,transform})=>`${offset*100}%{transform:${transform}}`).join('')}}`;
+     fill.style.animationDuration = 'auto';
+     fill.style.animationTimingFunction = 'linear';
+     fill.style.animationFillMode = 'both';
+     fill.style.setProperty('animation-timeline','scroll(root block)');
+     fill.style.setProperty('animation-range',`0px ${end}px`);
+     fill.style.animationName = 'continuum-thread-reveal';
+     const animation = fill.getAnimations?.().find(item=>item.animationName === 'continuum-thread-reveal');
+     if (animation && animation.timeline !== document.timeline) {
+       mobileThread.animation = animation;
+       return;
+     }
+     fill.style.animationName = 'none';
+   }
+   if (!webAnimationsTimeline) return;
    try {
      const timeline = new ScrollTimeline({source:scroller,axis:'block'});
-     targets.forEach((target,index)=>{
-       animations.push(target.animate(keyframes[index],{
-         timeline,duration:'auto',fill:'both',rangeStart:'0px',rangeEnd:`${end}px`
-       }));
+     mobileThread.animation = fill.animate(keyframes,{
+       timeline,duration:'auto',fill:'both',rangeStart:'0px',rangeEnd:`${end}px`
      });
    } catch {
-     // Older mobile engines still use the scroll handler and transform layers.
-     for (const animation of animations) animation.cancel();
-     animations.length = 0;
+     // Older mobile engines use the same transform through the scroll handler.
+     mobileThread.animation = null;
    }
  }
  function revealThread(revealed) {
+   if (mobileThread?.animation?.currentTime != null) return;
    if (revealed === lastRevealed) return;
    lastRevealed = revealed;
    if (!mobileThread) {
      active.style.strokeDashoffset = String(pathLength - revealed);
      return;
    }
-   if (mobileThread.animations.length) return;
-   const [clipTransform,strokeTransform,tipTransform] = revealTransforms(revealed);
-   mobileThread.clip.style.transform = clipTransform;
-   mobileThread.stroke.style.transform = strokeTransform;
-   mobileThread.tip.style.transform = tipTransform;
+   mobileThread.fill.style.transform = revealTransform(revealed);
  }
  function measure() {
    if (stableViewport) {
@@ -197,7 +218,7 @@
    const openingAmount = progressAmount(riverTop,riverHeight);
    // A height-only toolbar resize often leaves the rail and all its stops
    // unchanged. Keep the existing SVG instead of rebuilding every path and dot.
-   const geometry = [width,height,openingAmount * height,...nodes.map(node => node.y)]
+   const geometry = [width,height,viewportHeight,finishHeight,openingAmount * height,...nodes.map(node => node.y)]
      .map(value => Math.round(value * 64)).join(',');
    if (geometry === measuredGeometry) return;
    measuredGeometry = geometry;
@@ -231,7 +252,7 @@
    active.style.strokeDasharray = `${pathLength} ${pathLength}`;
    prepareMobileThread(width,height);
  }
- function update() {
+ function scrollState() {
    const scroller = document.scrollingElement;
    const maxScroll = Math.max(0,scroller.scrollHeight-scroller.clientHeight);
    // Safari's elastic scrolling can report positions beyond the document.
@@ -240,6 +261,10 @@
    const amount = maxScroll > 0 && clampedScroll >= maxScroll - 1
      ? 1 : progressAmount(top,riverHeight);
    const revealed = reduced.matches ? pathLength : pathLength * amount;
+   return {maxScroll,clampedScroll,revealed};
+ }
+ function update() {
+   const {maxScroll,clampedScroll,revealed} = scrollState();
    revealThread(revealed);
    const threshold = viewportHeight * .45 + clampedScroll;
    let chapter = null;
@@ -276,6 +301,16 @@
  }
  function queue(){if(!frame)frame=requestAnimationFrame(flush);}
  function queueMeasure(){needsMeasure=true;queue();}
+ function onScroll() {
+   // The native timeline already follows the compositor. For older mobile
+   // browsers, apply the transform as soon as the scroll event is delivered rather
+   // than waiting for a second rendering opportunity. Navigation and geometry
+   // work remain coalesced in the existing frame.
+   if (mobileThread && !needsMeasure && mobileThread.animation?.currentTime == null) {
+     revealThread(scrollState().revealed);
+   }
+   queue();
+ }
  if ('ResizeObserver' in window) {
    const observer = new ResizeObserver(queueMeasure);
    observer.observe(river);
@@ -291,8 +326,8 @@
    if (!stableViewport || viewportWidth !== innerWidth) queueMeasure();
    else queue();
  },{passive:true});
- addEventListener('scroll',queue,{passive:true});
- if(touchViewport) window.visualViewport?.addEventListener('resize',queue,{passive:true});
+ addEventListener('scroll',onScroll,{passive:true});
+ if(touchViewport) window.visualViewport?.addEventListener('resize',onScroll,{passive:true});
  reduced.addEventListener?.('change',()=>{prepareBackground();prepareMobileTimeline();queue();});
  document.fonts.ready.then(queueMeasure);
  prepareBackground();

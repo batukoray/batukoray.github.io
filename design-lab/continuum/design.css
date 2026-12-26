@@ -9,8 +9,7 @@ html::-webkit-scrollbar{display:none}
 @media(max-width:730px){.flow-portrait{width:29%;margin:.15rem 0 .7rem .8rem}.flow-title h1{word-spacing:.045em;letter-spacing:-.045em}.flow-profile .updated{margin-top:1.4rem}}
 
 
-/* A static stroke and its moving clipping window keep mobile scroll updates
-   on transform layers instead of invalidating the full SVG path. */
+/* The SVG mask remains stationary; only the solid reveal layer moves. */
 .thread-static,
 .thread-reveal {
   position:absolute;
@@ -21,20 +20,30 @@ html::-webkit-scrollbar{display:none}
 }
 .thread-reveal {
   overflow:hidden;
-  will-change:transform;
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  mask-mode:alpha;
 }
-.thread-reveal > svg {
-  will-change:transform;
-}
-.thread-tip {
+.thread-fill {
   position:absolute;
-  top:-1.2px;
-  left:-1.2px;
+  top:-100%;
+  left:-150%;
+  width:300%;
+  height:100%;
+  background:var(--copper);
+  will-change:transform;
+}
+.thread-fill::after {
+  content:"";
+  position:absolute;
+  left:calc(50% - 1.2px);
+  bottom:-1.2px;
   width:2.4px;
   height:2.4px;
   border-radius:50%;
-  background:var(--copper);
-  will-change:transform;
+  background:inherit;
 }
 
 /* Institutional imagery sits directly on its reading surface. */
